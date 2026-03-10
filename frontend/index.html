@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dishes</title>
+  <link rel="stylesheet" href="/css/public.css">
+</head>
+<body>
+
+  <!-- ── Navigation ─────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="container">
+      <a href="/" class="site-logo" id="siteLogo">Dishes</a>
+      <nav class="site-nav" id="siteNav">
+        <ul id="menuList">
+          <!-- Populated from DB by public.js -->
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <button class="lang-toggle" id="langToggle" aria-label="Přepnout jazyk">CZ/EN</button>
+        <button class="hamburger" id="hamburger" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── App root – JS renders all views here ───────────── -->
+  <main id="app"></main>
+
+  <!-- ── Toast notification ─────────────────────────────── -->
+  <div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+  <!-- ── Reference detail modal ────────────────────────── -->
+  <div class="modal-overlay" id="refDetailModal" style="display:none;">
+    <div class="modal-box ref-detail-box">
+      <button class="modal-close-btn" id="refDetailClose" aria-label="Zavřít">✕</button>
+      <div id="refDetailContent"></div>
+    </div>
+  </div>
+
+  <!-- ── Blog post modal / view ────────────────────────── -->
+  <div class="modal-overlay" id="blogPostModal" style="display:none;">
+    <div class="modal-box blog-post-box">
+      <button class="modal-close-btn" id="blogPostClose" aria-label="Zavřít">✕</button>
+      <div id="blogPostContent"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/public.js"></script>
+</body>
+</html>

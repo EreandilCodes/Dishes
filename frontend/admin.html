@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dishes – Admin Panel</title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <!-- Quill editor (self-hosted, copied from node_modules via postinstall) -->
+  <link rel="stylesheet" href="/vendor/quill.snow.css">
+</head>
+<body class="admin-page">
+
+  <!-- ── Sidebar ─────────────────────────────────────────── -->
+  <aside class="admin-sidebar">
+    <div class="admin-logo">
+      <h2>Dishes</h2>
+      <div class="logo-tagline">Admin Panel</div>
+    </div>
+    <nav class="admin-nav">
+      <ul>
+        <li><a href="#" data-section="pages" class="active"><i>📄</i> Obsah stránek</a></li>
+        <li><a href="#" data-section="menu"><i>🔗</i> Menu</a></li>
+        <li class="nav-separator"></li>
+        <li><a href="#" data-section="refCategories"><i>📂</i> Kat. referencí</a></li>
+        <li><a href="#" data-section="references"><i>🏗</i> Reference</a></li>
+        <li><a href="#" data-section="refGallery"><i>🖼</i> Galerie referencí</a></li>
+        <li class="nav-separator"></li>
+        <li><a href="#" data-section="blog"><i>📰</i> Blog</a></li>
+        <li class="nav-separator"></li>
+        <li><a href="#" data-section="gallery"><i>🗂</i> Galerie</a></li>
+        <li class="nav-separator"></li>
+        <li><a href="#" data-section="inquiries"><i>📩</i> Poptávky</a></li>
+        <li class="nav-separator"></li>
+        <li><a href="/" target="_blank"><i>🌐</i> Zobrazit web</a></li>
+        <li><a href="#" class="logout-btn"><i>🚪</i> Odhlásit se</a></li>
+      </ul>
+    </nav>
+    <div class="admin-user-info">
+      <span id="adminUserEmail"></span>
+    </div>
+  </aside>
+
+  <!-- ── Main content ────────────────────────────────────── -->
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1 id="sectionTitle">Obsah stránek</h1>
+      <button id="addNewBtn" class="btn-primary"><span>+</span> Přidat</button>
+    </div>
+
+    <!-- ── PAGES ── -->
+    <section id="pagesSection" class="admin-section active">
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Sekce</th>
+              <th>Název CZ</th>
+              <th>Obrázek</th>
+              <th>Status</th>
+              <th style="width:100px">Akce</th>
+            </tr>
+          </thead>
+          <tbody id="pagesTableBody">
+            <tr><td colspan="5" class="empty-state">Načítám...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── MENU ── -->
+    <section id="menuSection" class="admin-section">
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th style="width:80px">Pořadí</th>
+              <th>Klíč</th>
+              <th>Název CZ</th>
+              <th>Název EN</th>
+              <th>Odkaz</th>
+              <th>Status</th>
+              <th style="width:120px">Akce</th>
+            </tr>
+          </thead>
+          <tbody id="menuTableBody">
+            <tr><td colspan="7" class="empty-state">Načítám...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── REF CATEGORIES ── -->
+    <section id="refCategoriesSection" class="admin-section">
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th style="width:80px">Pořadí</th>
+              <th>Klíč</th>
+              <th>Název CZ</th>
+              <th>Název EN</th>
+              <th>Status</th>
+              <th style="width:100px">Akce</th>
+            </tr>
+          </thead>
+          <tbody id="refCategoriesTableBody">
+            <tr><td colspan="6" class="empty-state">Načítám...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── REFERENCES ── -->
+    <section id="referencesSection" class="admin-section">
+      <div class="admin-filters-bar">
+        <select id="refFilterCategory" class="admin-filter-select">
+          <option value="">Všechny kategorie</option>
+        </select>
+        <input type="text" id="refFilterName" class="admin-filter-input" placeholder="Hledat…">
+        <select id="refFilterStatus" class="admin-filter-select">
+          <option value="">Vše</option>
+          <option value="active">Aktivní</option>
+          <option value="hidden">Skrytá</option>
+        </select>
+      </div>
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th style="width:70px">Cover</th>
+              <th>Název</th>
+              <th>Kategorie</th>
+              <th>Status</th>
+              <th>Datum</th>
+              <th style="width:120px">Akce</th>
+            </tr>
+          </thead>
+          <tbody id="referencesTableBody">
+            <tr><td colspan="6" class="empty-state">Načítám...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── REF GALLERY ── -->
+    <section id="refGallerySection" class="admin-section">
+      <div class="admin-filters-bar">
+        <select id="rgFilterReference" class="admin-filter-select">
+          <option value="">Vyberte referenci…</option>
+        </select>
+      </div>
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th style="width:80px">Pořadí</th>
+              <th style="width:90px">Náhled</th>
+              <th>URL</th>
+              <th>Popisek CZ</th>
+              <th style="width:120px">Akce</th>
+            </tr>
+          </thead>
+          <tbody id="refGalleryTableBody">
+            <tr><td colspan="5" class="empty-state">Vyberte referenci</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── BLOG ── -->
+    <section id="blogSection" class="admin-section">
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th style="width:80px">Cover</th>
+              <th>Název</th>
+              <th>Slug</th>
+              <th>Status</th>
+              <th>Datum</th>
+              <th style="width:100px">Akce</th>
+            </tr>
+          </thead>
+          <tbody id="blogTableBody">
+            <tr><td colspan="6" class="empty-state">Načítám...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── GALLERY ── -->
+    <section id="gallerySection" class="admin-section">
+      <div class="gallery-admin-layout">
+        <div class="gallery-folder-panel">
+          <div class="gallery-panel-header">
+            <strong>Složky</strong>
+            <button class="btn-sm" id="addFolderBtn">+ Složka</button>
+          </div>
+          <ul id="folderTree" class="folder-tree">
+            <li class="folder-item folder-root active" data-folder-id="root">📁 Vše (root)</li>
+          </ul>
+        </div>
+        <div class="gallery-images-panel">
+          <div class="gallery-panel-header">
+            <input type="text" id="gallerySearchInput" class="admin-filter-input" placeholder="Hledat…" style="max-width:220px;">
+          </div>
+          <div class="admin-table-container">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th style="width:80px">Náhled</th>
+                  <th>URL</th>
+                  <th>Identifikátory</th>
+                  <th>Popisek CZ</th>
+                  <th>Složka</th>
+                  <th style="width:100px">Akce</th>
+                </tr>
+              </thead>
+              <tbody id="galleryImagesTableBody">
+                <tr><td colspan="6" class="empty-state">Načítám...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── INQUIRIES ── -->
+    <section id="inquiriesSection" class="admin-section">
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Jméno</th>
+              <th>Email</th>
+              <th>Telefon</th>
+              <th>Kontext</th>
+              <th>Status</th>
+              <th>Datum</th>
+              <th>Zpráva</th>
+              <th style="width:100px">Akce</th>
+            </tr>
+          </thead>
+          <tbody id="inquiriesTableBody">
+            <tr><td colspan="8" class="empty-state">Načítám...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main><!-- /admin-main -->
+
+  <!-- ──────────────────────────────────────────────────────────
+       MODALS
+       ────────────────────────────────────────────────────────── -->
+
+  <!-- Pages modal -->
+  <div class="modal-overlay" id="pageModal">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h2 id="pageModalTitle">Upravit sekci</h2>
+        <button class="modal-close" aria-label="Zavřít">✕</button>
+      </div>
+      <form id="pageForm">
+        <input type="hidden" id="pageSectionKey">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Název sekce CZ</label>
+            <input type="text" id="pageTitleCZ">
+          </div>
+          <div class="form-group">
+            <label>Název sekce EN</label>
+            <input type="text" id="pageTitleEN">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Obsah CZ</label>
+          <div id="pageEditorCZ" class="quill-editor-container"></div>
+        </div>
+        <div class="form-group">
+          <label>Obsah EN</label>
+          <div id="pageEditorEN" class="quill-editor-container"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Obrázek URL</label>
+            <div class="input-with-btn">
+              <input type="text" id="pageImageUrl" placeholder="/uploads/gallery/...">
+              <button type="button" class="btn-secondary" id="btnPickPageImage">📷 Galerie</button>
+            </div>
+          </div>
+          <div class="form-group form-group-check">
+            <label><input type="checkbox" id="pageIsActive"> Aktivní</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary modal-close-btn">Zrušit</button>
+          <button type="submit" class="btn-primary">Uložit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Menu modal -->
+  <div class="modal-overlay" id="menuModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="menuModalTitle">Nová položka menu</h2>
+        <button class="modal-close" aria-label="Zavřít">✕</button>
+      </div>
+      <form id="menuForm">
+        <input type="hidden" id="menuItemId">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Klíč (menu_key)</label>
+            <input type="text" id="menuKey" placeholder="about">
+          </div>
+          <div class="form-group">
+            <label>Pořadí</label>
+            <input type="number" id="menuOrder" min="0">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Název CZ</label>
+            <input type="text" id="menuLabelCZ" placeholder="O nás">
+          </div>
+          <div class="form-group">
+            <label>Název EN</label>
+            <input type="text" id="menuLabelEN" placeholder="About Us">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Odkaz (href)</label>
+          <input type="text" id="menuHref" placeholder="/#about">
+        </div>
+        <div class="form-group form-group-check">
+          <label><input type="checkbox" id="menuIsActive"> Aktivní</label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary modal-close-btn">Zrušit</button>
+          <button type="submit" class="btn-primary">Uložit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ref Categories modal -->
+  <div class="modal-overlay" id="refCategoryModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="refCategoryModalTitle">Nová kategorie</h2>
+        <button class="modal-close" aria-label="Zavřít">✕</button>
+      </div>
+      <form id="refCategoryForm">
+        <input type="hidden" id="refCategoryId">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Název CZ</label>
+            <input type="text" id="refCategoryNameCZ" placeholder="Exteriéry">
+          </div>
+          <div class="form-group">
+            <label>Název EN</label>
+            <input type="text" id="refCategoryNameEN" placeholder="Exteriors">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Klíč (key)</label>
+            <input type="text" id="refCategoryKey" placeholder="exterier">
+          </div>
+          <div class="form-group form-group-check">
+            <label><input type="checkbox" id="refCategoryActive"> Aktivní</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary modal-close-btn">Zrušit</button>
+          <button type="submit" class="btn-primary">Uložit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reference modal -->
+  <div class="modal-overlay" id="referenceModal">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h2 id="referenceModalTitle">Nová reference</h2>
+        <button class="modal-close" aria-label="Zavřít">✕</button>
+      </div>
+      <form id="referenceForm">
+        <input type="hidden" id="referenceId">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Kategorie</label>
+            <select id="refCategorySelect"><option value="">-- Vyberte --</option></select>
+          </div>
+          <div class="form-group form-group-check">
+            <label><input type="checkbox" id="refIsActive"> Aktivní</label>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Název CZ</label>
+            <input type="text" id="refTitleCZ">
+          </div>
+          <div class="form-group">
+            <label>Název EN</label>
+            <input type="text" id="refTitleEN">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Popis CZ</label>
+          <div id="refEditorCZ" class="quill-editor-container"></div>
+        </div>
+        <div class="form-group">
+          <label>Popis EN</label>
+          <div id="refEditorEN" class="quill-editor-container"></div>
+        </div>
+        <div class="form-group">
+          <label>Cover obrázek URL</label>
+          <div class="input-with-btn">
+            <input type="text" id="refCoverImageUrl" placeholder="/uploads/gallery/...">
+            <button type="button" class="btn-secondary" id="btnPickRefCover">📷 Galerie</button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary modal-close-btn">Zrušit</button>
+          <button type="submit" class="btn-primary">Uložit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ref Gallery Image modal -->
+  <div class="modal-overlay" id="refGalleryModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="refGalleryModalTitle">Přidat obrázek do galerie</h2>
+        <button class="modal-close" aria-label="Zavřít">✕</button>
+      </div>
+      <form id="refGalleryForm">
+        <input type="hidden" id="rgImageId">
+        <input type="hidden" id="rgReferenceId">
+        <div class="form-group">
+          <label>URL obrázku</label>
+          <div class="input-with-btn">
+            <input type="text" id="rgImageUrl" placeholder="/uploads/gallery/...">
+            <button type="button" class="btn-secondary" id="btnPickRgImage">📷 Galerie</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Popisek CZ</label>
+            <input type="text" id="rgCaptionCZ">
+          </div>
+          <div class="form-group">
+            <label>Popisek EN</label>
+            <input type="text" id="rgCaptionEN">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Pořadí</label>
+          <input type="number" id="rgOrder" min="0" value="0">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary modal-close-btn">Zrušit</button>
+          <button type="submit" class="btn-primary">Uložit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Blog modal -->
+  <div class="modal-overlay" id="blogModal">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h2 id="blogModalTitle">Nový článek</h2>
+        <button class="modal-close" aria-label="Zavřít">✕</button>
+      </div>
+      <form id="blogForm">
+        <input type="hidden" id="blogPostId">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Název CZ</label>
+            <input type="text" id="blogTitleCZ">
+          </div>
+          <div class="form-group">
+            <label>Název EN</label>
+            <input type="text" id="blogTitleEN">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Obsah CZ</label>
+          <div id="blogEditorCZ" class="quill-editor-container"></div>
+        </div>
+        <div class="form-group">
+          <label>Obsah EN</label>
+          <div id="blogEditorEN" class="quill-editor-container"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Perex CZ (volitelné)</label>
+            <textarea id="blogExcerptCZ" rows="2"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Perex EN (volitelné)</label>
+            <textarea id="blogExcerptEN" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Cover obrázek URL</label>
+          <div class="input-with-btn">
+            <input type="text" id="blogImageUrl" placeholder="/uploads/gallery/...">
+            <button type="button" class="btn-secondary" id="btnPickBlogImage">📷 Galerie</button>
+          </div>
+        </div>
+        <div class="form-group form-group-check">
+          <label><input type="checkbox" id="blogIsPublished"> Publikovat</label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary modal-close-btn">Zrušit</button>
+          <button type="submit" class="btn-primary">Uložit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Gallery Folder modal -->
+  <div class="modal-overlay" id="galleryFolderModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="galleryFolderModalTitle">Nová složka</h2>
+        <button class="modal-close" aria-label="Zavřít">✕</button>
+      </div>
+      <form id="galleryFolderForm">
+        <input type="hidden" id="gFolderId">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Název CZ</label>
+            <input type="text" id="gFolderNameCZ">
+          </div>
+          <div class="form-group">
+            <label>Název EN</label>
+            <input type="text" id="gFolderNameEN">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Slug</label>
+            <input type="text" id="gFolderSlug" placeholder="auto z názvu">
+          </div>
+          <div class="form-group">
+            <label>Nadřazená složka</label>
+            <select id="gFolderParent"><option value="">Žádná (root)</option></select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary modal-close-btn">Zrušit</button>
+          <button type="submit" class="btn-primary">Uložit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Gallery Image modal -->
+  <div class="modal-overlay" id="galleryImageModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="galleryImageModalTitle">Přidat fotku</h2>
+        <button class="modal-close" aria-label="Zavřít">✕</button>
+      </div>
+      <form id="galleryImageForm" enctype="multipart/form-data">
+        <input type="hidden" id="gImageId">
+        <!-- Upload tab vs URL tab -->
+        <div class="tab-bar">
+          <button type="button" class="tab-btn active" data-tab="upload">Nahrát soubory</button>
+          <button type="button" class="tab-btn" data-tab="url">Zadat URL</button>
+        </div>
+        <div class="tab-panel active" id="tabUpload">
+          <div class="form-group">
+            <label>Vybrat soubory (jpg/png/webp/gif, max 50 MB)</label>
+            <input type="file" id="gImageFiles" name="files" multiple accept="image/*">
+          </div>
+        </div>
+        <div class="tab-panel" id="tabUrl">
+          <div class="form-group">
+            <label>URL obrázku</label>
+            <input type="text" id="gImageUrl" placeholder="/uploads/gallery/...">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Složka</label>
+          <select id="gImageFolder"><option value="">Root (bez složky)</option></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Identifikátory (CSV nebo JSON)</label>
+            <input type="text" id="gImageIdentifiers" placeholder="foto-01, projekt-a">
+          </div>
+          <div class="form-group">
+            <label>Pořadí</label>
+            <input type="number" id="gImageOrder" min="0" value="0">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Popisek CZ</label>
+            <input type="text" id="gImageCaptionCZ">
+          </div>
+          <div class="form-group">
+            <label>Popisek EN</label>
+            <input type="text" id="gImageCaptionEN">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary modal-close-btn">Zrušit</button>
+          <button type="submit" class="btn-primary" id="gImageSaveBtn">Uložit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── Gallery Picker modal (shared) ──────────────────── -->
+  <div class="modal-overlay" id="galleryPickerModal">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h2 id="galleryPickerTitle">Vybrat fotku z galerie</h2>
+        <button class="modal-close" id="galleryPickerClose" aria-label="Zavřít">✕</button>
+      </div>
+      <div class="gallery-picker-search">
+        <input type="text" id="galleryPickerSearch" placeholder="Hledat…">
+      </div>
+      <div class="gallery-picker-grid" id="galleryPickerGrid">
+        <p class="picker-empty">Načítám…</p>
+      </div>
+      <div class="gallery-picker-footer" id="galleryPickerFooter" style="display:none;">
+        <span>Vybráno: <strong id="galleryPickerCount">0</strong></span>
+        <button class="btn-primary" id="galleryPickerConfirm">Potvrdit výběr</button>
+        <button class="btn-secondary" id="galleryPickerCancel">Zrušit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Toast notification ──────────────────────────────── -->
+  <div class="toast" id="notification" role="alert" aria-live="polite"></div>
+
+  <!-- Quill JS (self-hosted) -->
+  <script src="/vendor/quill.min.js"></script>
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>
